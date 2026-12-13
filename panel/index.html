@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Net Atlas</title>
+  <link rel="stylesheet" href="/api/net-atlas/assets/style.css" />
+</head>
+<body>
+  <div class="layout">
+    <div class="stage-wrap" id="stageWrap">
+      <div class="hud-top">
+        <div class="hud-group">
+          <div class="brand">
+            <span class="pulse-dot"></span>
+            <span id="brandTitle">Net Atlas</span>
+          </div>
+          <div class="metrics">
+            <div class="metric"><span class="val" id="mConns">0</span><span class="lbl" id="lConns">Conns</span></div>
+            <div class="metric"><span class="val" id="mRegions">0</span><span class="lbl" id="lRegions">Regions</span></div>
+            <div class="metric"><span class="val warn" id="mNotable">0</span><span class="lbl" id="lNotable">Notable</span></div>
+          </div>
+        </div>
+
+        <div class="hud-group">
+          <div class="spark-box">
+            <svg class="spark-svg" viewBox="0 0 90 22" preserveAspectRatio="none">
+              <polyline id="rxPoly" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linejoin="round" points=""></polyline>
+              <polyline id="txPoly" fill="none" stroke="#c084fc" stroke-width="1.2" stroke-linejoin="round" opacity="0.85" points=""></polyline>
+            </svg>
+            <div class="rates">
+              <span>↓ <b id="rxRate">0 B/s</b></span>
+              <span>↑ <b id="txRate">0 B/s</b></span>
+            </div>
+          </div>
+          <button class="btn active" id="btnMode" title="Toggle 3D/2D">3D</button>
+          <button class="btn active" id="btnRotate" title="Auto Rotate">Orbit</button>
+          <button class="btn" id="btnOffline" title="Offline GeoIP only">Offline</button>
+        </div>
+      </div>
+
+      <div class="hud-bottom" id="legend">
+        <span class="leg"><i style="background:#fde047"></i><span id="legHome">Local</span></span>
+        <span class="leg"><i style="background:#38bdf8"></i><span id="legCloud">Cloud</span></span>
+        <span class="leg"><i style="background:#c084fc"></i><span id="legAi">AI</span></span>
+        <span class="leg"><i style="background:#34d399"></i><span id="legDev">Dev</span></span>
+        <span class="leg"><i style="background:#f59e0b"></i><span id="legNotable">Notable</span></span>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="side-head">
+        <div class="search-row">
+          <input id="searchInput" class="search" type="search" placeholder="Filter process, IP, org..." />
+          <button class="btn" id="btnRefresh">↻</button>
+        </div>
+        <div class="chips" id="catChips">
+          <button class="chip active" data-cat="all" id="chipAll">All</button>
+          <button class="chip" data-cat="cloud" id="chipCloud">Cloud</button>
+          <button class="chip" data-cat="ai" id="chipAi">AI / Dev</button>
+          <button class="chip warn" data-cat="notable" id="chipNotable">Notable</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="processes" id="tabProcs">Processes</button>
+        <button class="tab" data-tab="connections" id="tabConns">Connections</button>
+        <button class="tab" data-tab="audit" id="tabAudit">Audit</button>
+      </div>
+
+      <div class="focus-banner" id="focusBanner" style="display:none">
+        <span id="focusText" class="trunc"></span>
+        <button class="btn" id="btnClearFocus">×</button>
+      </div>
+
+      <div class="side-body" id="sideBody">
+        <div class="empty" id="emptyMsg">Scanning sockets...</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="tooltip" id="tooltip">
+    <div class="tt-title" id="ttTitle"></div>
+    <div class="tt-sub" id="ttSub"></div>
+  </div>
+
+  <script src="/api/net-atlas/assets/three.min.js"></script>
+  <script src="/api/net-atlas/assets/continents.js"></script>
+  <script src="/api/net-atlas/assets/globe.js"></script>
+  <script src="/api/net-atlas/assets/app.js"></script>
+</body>
+</html>

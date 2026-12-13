@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "id": "net-atlas",
+  "name": "@name",
+  "icon": "globe",
+  "description": "@description",
+  "keywords": "net atlas network globe traffic connections lsof geoip asn audit firewall 网络 地球仪 流量 外连 监控 审计",
+  "kind": "third-party",
+  "trust": "full",
+  "version": "0.1.0",
+  "min_ihub": "0.1.0",
+  "license": "MIT",
+  "enable": {
+    "default": true
+  },
+  "faces": {
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/net-atlas/snapshot",
+        "handler": "_route_snapshot",
+        "params": [
+          {
+            "name": "include_local",
+            "type": "bool",
+            "required": false,
+            "default": false,
+            "help": "@param.include_local"
+          },
+          {
+            "name": "process",
+            "type": "str",
+            "required": false,
+            "default": "",
+            "help": "@param.process"
+          },
+          {
+            "name": "offline",
+            "type": "bool",
+            "required": false,
+            "default": false,
+            "help": "@param.offline"
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/net-atlas/audit",
+        "handler": "_route_audit",
+        "params": [
+          {
+            "name": "offline",
+            "type": "bool",
+            "required": false,
+            "default": false,
+            "help": "@param.offline"
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/net-atlas/options",
+        "handler": "_route_options_get",
+        "params": []
+      },
+      {
+        "method": "POST",
+        "path": "/api/net-atlas/options",
+        "handler": "_route_options_save"
+      },
+      {
+        "method": "GET",
+        "path": "/api/net-atlas/assets/{name}",
+        "handler": "_route_asset",
+        "params": []
+      }
+    ],
+    "mcp": [
+      {
+        "name": "net_atlas_snapshot",
+        "description": "@mcp.snapshot",
+        "handler": "mcp_snapshot",
+        "params": [
+          {
+            "name": "include_local",
+            "type": "bool",
+            "required": false,
+            "default": false,
+            "help": "@param.include_local"
+          },
+          {
+            "name": "process",
+            "type": "str",
+            "required": false,
+            "default": "",
+            "help": "@param.process"
+          },
+          {
+            "name": "offline",
+            "type": "bool",
+            "required": false,
+            "default": false,
+            "help": "@param.offline"
+          }
+        ]
+      },
+      {
+        "name": "net_atlas_audit",
+        "description": "@mcp.audit",
+        "handler": "mcp_audit",
+        "params": [
+          {
+            "name": "offline",
+            "type": "bool",
+            "required": false,
+            "default": false,
+            "help": "@param.offline"
+          }
+        ]
+      }
+    ],
+    "cli": {
+      "command": "net-atlas",
+      "help": "@cli.help",
+      "subcommands": [
+        {
+          "name": "status",
+          "implicit": true,
+          "help": "@cli.status",
+          "handler": "_cli_status",
+          "params": [
+            {
+              "name": "include_local",
+              "type": "bool",
+              "required": false,
+              "default": false,
+              "help": "@param.include_local"
+            },
+            {
+              "name": "process",
+              "type": "str",
+              "required": false,
+              "default": "",
+              "help": "@param.process"
+            },
+            {
+              "name": "offline",
+              "type": "bool",
+              "required": false,
+              "default": false,
+              "help": "@param.offline"
+            }
+          ]
+        },
+        {
+          "name": "audit",
+          "help": "@cli.audit",
+          "handler": "_cli_audit",
+          "params": [
+            {
+              "name": "offline",
+              "type": "bool",
+              "required": false,
+              "default": false,
+              "help": "@param.offline"
+            }
+          ]
+        },
+        {
+          "name": "snapshot",
+          "help": "@cli.snapshot",
+          "handler": "_cli_snapshot",
+          "params": [
+            {
+              "name": "include_local",
+              "type": "bool",
+              "required": false,
+              "default": false,
+              "help": "@param.include_local"
+            },
+            {
+              "name": "process",
+              "type": "str",
+              "required": false,
+              "default": "",
+              "help": "@param.process"
+            },
+            {
+              "name": "offline",
+              "type": "bool",
+              "required": false,
+              "default": false,
+              "help": "@param.offline"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "presentation": {
+    "launcher": true,
+    "panel": "panel/index.html"
+  }
+}
