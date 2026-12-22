@@ -51,6 +51,7 @@
 
   const state = {
     lang: 'en',
+    hostTheme: '',
     tab: 'processes',
     cat: 'all',
     query: '',
@@ -65,6 +66,7 @@
   const L = (k) => (I18N[state.lang] || I18N.en)[k] || I18N.en[k] || k;
 
   function applyLang() {
+    document.documentElement.lang = state.lang;
     $('brandTitle').textContent = L('brand');
     $('lConns').textContent = L('conns');
     $('lRegions').textContent = L('regions');
@@ -91,8 +93,9 @@
       const res = await fetch('/api/settings');
       if (res.ok) {
         const data = await res.json();
-        const lang = data.ui_language || (data.settings && data.settings.ui_language) || '';
-        if (String(lang).toLowerCase().startsWith('zh')) state.lang = 'zh-CN';
+        const lang = String(data.ui_language || (data.settings && data.settings.ui_language) || '').toLowerCase();
+        if (lang.startsWith('zh')) state.lang = 'zh-CN';
+        else if (lang.startsWith('en')) state.lang = 'en';
       }
     } catch (_) {}
     applyLang();
@@ -174,8 +177,9 @@
   function renderHud() {
     const snap = state.snapshot;
     if (!snap) return;
-    document.body.classList.toggle('light', snap.theme === 'light');
-    globe.setTheme(snap.theme || 'dark');
+    const theme = state.hostTheme || snap.theme || 'dark';
+    document.body.classList.toggle('light', theme === 'light');
+    globe.setTheme(theme);
 
     const s = snap.summary || {};
     $('mConns').textContent = String(s.total ?? 0);
@@ -376,6 +380,16 @@
       state.tab = btn.dataset.tab;
       renderSidebar();
     };
+  });
+
+  // Host theme: the workbench posts { type: 'ihub:theme', theme } on load and on every switch.
+  window.addEventListener('message', (e) => {
+    if (e.source !== window.parent) return;
+    const m = e.data;
+    if (!m || m.type !== 'ihub:theme') return;
+    if (m.theme !== 'light' && m.theme !== 'dark') return;
+    state.hostTheme = m.theme;
+    if (state.snapshot) renderHud();
   });
 
   detectHostLanguage().then(() => {
