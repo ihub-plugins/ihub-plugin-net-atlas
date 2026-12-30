@@ -1,0 +1,107 @@
+<!doctype html><meta charset="utf-8">
+<style>
+  :root { color-scheme: dark light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2px 1px 0; color: #e6e8ea; background: transparent;
+    font: 12px/1.35 system-ui, -apple-system, "PingFang SC", sans-serif;
+    -webkit-font-smoothing: antialiased; overflow: hidden;
+    display: flex; flex-direction: column; height: 100vh; justify-content: space-between;
+  }
+  body.light { color: #14181d; }
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .counts { display: flex; align-items: baseline; gap: 12px; }
+  .stat { display: flex; align-items: baseline; gap: 4px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; align-self: center; }
+  .dot.conn { background: #38bdf8; }
+  .dot.reg { background: #818cf8; }
+  .dot.flag { background: #f59e0b; }
+  .num { font-size: 22px; font-weight: 450; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+  .lbl { font-size: 10.5px; color: #93a0ad; }
+  body.light .lbl, body.light .rate, body.light .sub { color: #5c6773; }
+  .rate { font-size: 10.5px; font-variant-numeric: tabular-nums; color: #93a0ad; white-space: nowrap; }
+  .spark { width: 100%; height: 22px; display: block; margin: 2px 0; }
+  .list { display: flex; flex-direction: column; gap: 2.5px; overflow: hidden; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; white-space: nowrap; }
+  .left { display: flex; align-items: center; gap: 5px; overflow: hidden; }
+  .pill { font-size: 9.5px; padding: 1px 5px; border-radius: 99px; background: rgba(56,189,248,.16); color: #38bdf8; flex: 0 0 auto; }
+  .pill.flag { background: rgba(245,158,11,.22); color: #fbbf24; }
+  body.light .pill { color: #0284c7; }
+  body.light .pill.flag { color: #b45309; }
+  .proc { overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .meta { font-size: 10.5px; color: #93a0ad; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+  .sub { font-size: 11px; color: #93a0ad; }
+</style>
+<div class="top">
+  <div class="counts">
+    <div class="stat"><i class="dot conn"></i><span class="num" id="nConn">0</span><span class="lbl" id="lConn"></span></div>
+    <div class="stat"><i class="dot reg"></i><span class="num" id="nReg">0</span><span class="lbl" id="lReg"></span></div>
+    <div class="stat"><i class="dot flag"></i><span class="num" id="nFlag">0</span><span class="lbl" id="lFlag"></span></div>
+  </div>
+  <div class="rate" id="rate"></div>
+</div>
+<svg class="spark" id="spark" viewBox="0 0 180 22" preserveAspectRatio="none">
+  <polyline id="rxLine" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" points=""></polyline>
+  <polyline id="txLine" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" opacity="0.8" points=""></polyline>
+</svg>
+<div class="list" id="list"></div>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const sparkPoints = (vals, maxV) => {
+    if (!vals.length) return ''
+    const n = vals.length
+    const step = n > 1 ? 180 / (n - 1) : 180
+    return vals.map((v, i) => `${(i * step).toFixed(1)},${(20 - (v / maxV) * 18).toFixed(1)}`).join(' ')
+  }
+  const paint = (msg) => {
+    const d = msg.data || {}
+    document.body.classList.toggle('light', msg.theme === 'light')
+    const L = d.labels || {}
+    $('nConn').textContent = String(d.conns ?? 0)
+    $('nReg').textContent = String(d.regions ?? 0)
+    $('nFlag').textContent = String(d.notable ?? 0)
+    $('lConn').textContent = L.conns || 'Conns'
+    $('lReg').textContent = L.regions || 'Regions'
+    $('lFlag').textContent = L.notable || 'Notable'
+    $('rate').textContent = d.rate || ''
+    const hist = Array.isArray(d.history) ? d.history : []
+    const rxVals = hist.map((h) => Number(h.rx || 0))
+    const txVals = hist.map((h) => Number(h.tx || 0))
+    const maxV = Math.max(1024, ...rxVals, ...txVals)
+    $('rxLine').setAttribute('points', sparkPoints(rxVals, maxV))
+    $('txLine').setAttribute('points', sparkPoints(txVals, maxV))
+    const list = $('list')
+    list.innerHTML = ''
+    const items = Array.isArray(d.items) ? d.items : []
+    if (!items.length) {
+      const p = document.createElement('div')
+      p.className = 'sub'
+      p.textContent = L.quiet || ''
+      list.append(p)
+      return
+    }
+    for (const it of items.slice(0, 3)) {
+      const row = document.createElement('div')
+      row.className = 'row'
+      const left = document.createElement('div')
+      left.className = 'left'
+      const pill = document.createElement('span')
+      pill.className = 'pill' + (it.notable ? ' flag' : '')
+      pill.textContent = it.region || 'NET'
+      const proc = document.createElement('span')
+      proc.className = 'proc'
+      proc.textContent = it.proc || ''
+      left.append(pill, proc)
+      const meta = document.createElement('span')
+      meta.className = 'meta'
+      meta.textContent = String(it.count || 0)
+      row.append(left, meta)
+      list.append(row)
+    }
+  }
+  addEventListener('message', (event) => {
+    const msg = event.data
+    if (!msg || msg.type !== 'ihub:cell') return
+    paint(msg)
+  })
+</script>

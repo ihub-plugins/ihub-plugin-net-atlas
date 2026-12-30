@@ -1,0 +1,31 @@
+{
+  "id": "net-atlas",
+  "version": "1.0.0",
+  "name": {
+    "en": "Net Atlas",
+    "zh-CN": "网络地球仪"
+  },
+  "description": {
+    "en": "Live 3D globe & traffic radar for your machine's outbound network connections",
+    "zh-CN": "本机实时外连流量 3D 地球仪与进程网络审计雷达"
+  },
+  "icon": "globe",
+  "command": ["./net-atlas"],
+  "transport": "auto",
+  "panel": "panel",
+  "cache_ttl_seconds": 60,
+  "idle_timeout_seconds": 120,
+  "api_prefixes": [
+    "/api/net-atlas"
+  ],
+  "tiles": [
+    {
+      "id": "cells",
+      "title": {
+        "en": "Net Atlas",
+        "zh-CN": "网络地球仪"
+      },
+      "path": "/tile/cells"
+    }
+  ]
+}
