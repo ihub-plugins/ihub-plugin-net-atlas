@@ -1,6 +1,6 @@
 {
   "id": "net-atlas",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": {
     "en": "Net Atlas",
     "zh-CN": "网络地球仪"
@@ -10,7 +10,9 @@
     "zh-CN": "本机实时外连流量 3D 地球仪与进程网络审计雷达"
   },
   "icon": "globe",
-  "command": ["./net-atlas"],
+  "command": [
+    "./net-atlas"
+  ],
   "transport": "auto",
   "panel": "panel",
   "cache_ttl_seconds": 60,
