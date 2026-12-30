@@ -71,11 +71,24 @@ func detectLocalHome() tzHome {
 }
 
 func configPath() string {
-	return filepath.Join(kit.ConfigRoot(), "net-atlas.json")
+	return pluginDataPath("net-atlas.json")
 }
 
 func geocachePath() string {
-	return filepath.Join(kit.ConfigRoot(), "net-atlas-geocache.json")
+	dir := strings.TrimSpace(os.Getenv("IHUB_CACHE_DIR"))
+	if dir == "" {
+		dir = filepath.Join(kit.ConfigRoot(), "cache", "net-atlas")
+	}
+	target := filepath.Join(dir, "net-atlas-geocache.json")
+	if _, err := os.Stat(target); os.IsNotExist(err) {
+		legacy := filepath.Join(kit.ConfigRoot(), "net-atlas-geocache.json")
+		if fi, lerr := os.Stat(legacy); lerr == nil && !fi.IsDir() {
+			if os.MkdirAll(dir, 0o755) == nil {
+				_ = os.Rename(legacy, target)
+			}
+		}
+	}
+	return target
 }
 
 func defaultOptions() map[string]any {
@@ -242,7 +255,7 @@ func homeFromOpts(opts map[string]any) map[string]any {
 }
 
 func hostTheme() string {
-	raw, err := os.ReadFile(filepath.Join(kit.ConfigRoot(), "wall.yaml"))
+	raw, err := os.ReadFile(filepath.Join(kit.ConfigRoot(), "ihub.yaml"))
 	if err != nil {
 		return "dark"
 	}
@@ -267,4 +280,21 @@ func stringListFromOpt(v any) []string {
 		}
 	}
 	return out
+}
+
+func pluginDataPath(fileName string) string {
+	dir := strings.TrimSpace(os.Getenv("IHUB_DATA_DIR"))
+	if dir == "" {
+		dir = filepath.Join(kit.ConfigRoot(), "data", "net-atlas")
+	}
+	target := filepath.Join(dir, fileName)
+	if _, err := os.Stat(target); os.IsNotExist(err) {
+		legacy := filepath.Join(kit.ConfigRoot(), fileName)
+		if fi, lerr := os.Stat(legacy); lerr == nil && !fi.IsDir() {
+			if os.MkdirAll(filepath.Dir(target), 0o755) == nil {
+				_ = os.Rename(legacy, target)
+			}
+		}
+	}
+	return target
 }

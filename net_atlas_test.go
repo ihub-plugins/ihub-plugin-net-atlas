@@ -147,7 +147,7 @@ func TestGeoResolverOnlineBatchAndCache(t *testing.T) {
 
 func TestOptionsSaveAndTheme(t *testing.T) {
 	cfgDir := setupTempEnv(t)
-	if err := os.WriteFile(filepath.Join(cfgDir, "wall.yaml"), []byte("# comment\ntheme: 'light'\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(cfgDir, "ihub.yaml"), []byte("# comment\ntheme: 'light'\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if hostTheme() != "light" {
@@ -249,7 +249,7 @@ func decodeObj(t *testing.T, rec *httptest.ResponseRecorder) map[string]any {
 }
 
 func TestHTTPRoutesAndParity(t *testing.T) {
-	h, cfgDir := newTestHandler(t)
+	h, _ := newTestHandler(t)
 
 	// /api/settings
 	rec := doReq(h, http.MethodGet, "/api/settings", "", "")
@@ -306,7 +306,7 @@ func TestHTTPRoutesAndParity(t *testing.T) {
 	// options GET/POST
 	rec = doReq(h, http.MethodGet, "/api/net-atlas/options", "", "")
 	optsResp := decodeObj(t, rec)
-	if optsResp["ok"] != true || optsResp["path"] != filepath.Join(cfgDir, "net-atlas.json") {
+	if optsResp["ok"] != true || optsResp["path"] != configPath() {
 		t.Errorf("options GET mismatch: %+v", optsResp)
 	}
 	rec = doReq(h, http.MethodPost, "/api/net-atlas/options", "", `{"refresh_sec":10,"offline_mode":true,"bad":"x"}`)
