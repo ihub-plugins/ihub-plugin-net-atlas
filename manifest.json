@@ -9,7 +9,8 @@
     "en": "Live 3D globe & traffic radar for your machine's outbound network connections",
     "zh-CN": "本机实时外连流量 3D 地球仪与进程网络审计雷达"
   },
-  "icon": "globe",
+  "icon": "network",
+  "app_icon": "icon.svg",
   "command": [
     "./net-atlas"
   ],

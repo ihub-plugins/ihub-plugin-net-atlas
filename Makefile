@@ -6,6 +6,7 @@ IHUB_BIN ?= $(HOME)/.local/bin/ihub
 build:
 	mkdir -p $(BUNDLE)/panel
 	cp manifest.json $(BUNDLE)/manifest.json
+	cp icon.svg $(BUNDLE)/icon.svg
 	cp -R panel/. $(BUNDLE)/panel/
 	@for d in locales icons assets; do if [ -d "$$d" ]; then cp -R "$$d" $(BUNDLE)/; fi; done
 	CGO_ENABLED=0 go build -ldflags "-s -w" -o $(BUNDLE)/net-atlas .
